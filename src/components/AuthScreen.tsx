@@ -53,6 +53,10 @@ function mapFirebaseAuthError(error: unknown): string {
       return 'Sign-in window was closed before completing. Please try again.';
     case 'auth/popup-blocked':
       return 'Sign-in pop-up was blocked by your browser. Please allow pop-ups and try again.';
+    case 'auth/unauthorized-domain': {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      return `Google sign-in is blocked because "${host}" is not in Firebase's Authorized domains list. Add "${host}" in Firebase Console (Authentication > Settings > Authorized domains), or connect your own Firebase project via VITE_FIREBASE_* environment variables.`;
+    }
     case 'auth/network-request-failed':
       return 'Network error. Check your internet connection and try again.';
     default:
