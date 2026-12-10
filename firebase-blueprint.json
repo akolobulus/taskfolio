@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "TodoList": {
+      "title": "TodoList",
+      "description": "A named to-do list owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the to-do list."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who owns this list."
+        },
+        "openCount": {
+          "type": "integer",
+          "description": "Count of currently open (not done) items in this list."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the list was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the list was last modified."
+        }
+      },
+      "required": ["name", "ownerId", "openCount", "createdAt", "updatedAt"]
+    },
+    "TodoItem": {
+      "title": "TodoItem",
+      "description": "A single task item belonging to a user's to-do list.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Task description text."
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Completion state of the task."
+        },
+        "dueDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional due date formatted as YYYY-MM-DD."
+        },
+        "order": {
+          "type": "number",
+          "description": "Optional manual sort order for open tasks within a list."
+        },
+        "listId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the parent TodoList document."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who owns this task."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was last modified."
+        }
+      },
+      "required": ["text", "done", "listId", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/lists/{listId}": {
+      "schema": {
+        "$ref": "#/entities/TodoList"
+      },
+      "description": "User-owned to-do lists."
+    },
+    "/lists/{listId}/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/TodoItem"
+      },
+      "description": "To-do items nested inside a user-owned list."
+    }
+  }
+}

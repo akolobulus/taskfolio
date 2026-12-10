@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidTodoList(data) {
+      return data.keys().hasAll(['name', 'ownerId', 'openCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'ownerId', 'openCount', 'createdAt', 'updatedAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.openCount is int
+        && data.openCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTodoItem(data, listId) {
+      return data.keys().hasAll(['text', 'done', 'listId', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['text', 'done', 'dueDate', 'order', 'listId', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 500
+        && data.done is bool
+        && (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() == 10 && data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+        && (!('order' in data) || data.order is number)
+        && data.listId is string
+        && data.listId == listId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /lists/{listId} {
+      function isListOwner() {
+        return existing().ownerId == request.auth.uid;
+      }
+
+      allow get: if isSignedIn() && isValidId(listId) && isListOwner();
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(listId)
+        && isValidTodoList(incoming())
+        && incoming().openCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(listId)
+        && isValidTodoList(incoming())
+        && isListOwner()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Rename list
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) ||
+          // Action: Atomic openCount update when adding/toggling/deleting items
+          incoming().diff(existing()).affectedKeys().hasOnly(['openCount', 'updatedAt'])
+        );
+
+      allow delete: if isSignedIn() && isValidId(listId) && isListOwner();
+
+      // --- Items Subcollection (Master Gate) ---
+      match /items/{itemId} {
+        function isParentListOwner() {
+          return exists(/databases/$(database)/documents/lists/$(listId))
+            && get(/databases/$(database)/documents/lists/$(listId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isSignedIn()
+          && isValidId(listId)
+          && isValidId(itemId)
+          && existing().ownerId == request.auth.uid
+          && isParentListOwner();
+
+        allow list: if isSignedIn()
+          && existing().ownerId == request.auth.uid
+          && isParentListOwner();
+
+        allow create: if isSignedIn()
+          && isValidId(listId)
+          && isValidId(itemId)
+          && isValidTodoItem(incoming(), listId)
+          && isParentListOwner()
+          && incoming().done == false
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isSignedIn()
+          && isValidId(listId)
+          && isValidId(itemId)
+          && isValidTodoItem(incoming(), listId)
+          && existing().ownerId == request.auth.uid
+          && isParentListOwner()
+          && incoming().ownerId == existing().ownerId
+          && incoming().listId == existing().listId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit item text
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt']) ||
+            // Action: Toggle completion state
+            incoming().diff(existing()).affectedKeys().hasOnly(['done', 'updatedAt']) ||
+            // Action: Update or clear due date
+            incoming().diff(existing()).affectedKeys().hasOnly(['dueDate', 'updatedAt']) ||
+            // Action: Edit text and due date together
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'dueDate', 'updatedAt']) ||
+            // Action: Reorder item within list
+            incoming().diff(existing()).affectedKeys().hasOnly(['order', 'updatedAt'])
+          );
+
+        allow delete: if isSignedIn()
+          && isValidId(listId)
+          && isValidId(itemId)
+          && existing().ownerId == request.auth.uid
+          && isParentListOwner();
+      }
+    }
+  }
+}
