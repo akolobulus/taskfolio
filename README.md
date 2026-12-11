@@ -4,6 +4,15 @@ Taskfolio is a responsive, multi-user to-do list web application with persistent
 
 **Live demo:** [taskfolio-eta.vercel.app](https://taskfolio-eta.vercel.app/)
 
+## Demo Video
+
+<video controls width="100%">
+  <source src="Takfolio%20Demo.mp4" type="video/mp4">
+  Your browser does not support embedded videos. [Watch it on Google Drive](https://drive.google.com/file/d/113-mNRv-OvhVQDob8OuTf9fzvZe_7yNn/view?usp=sharing).
+</video>
+
+[Open the video on Google Drive](https://drive.google.com/file/d/113-mNRv-OvhVQDob8OuTf9fzvZe_7yNn/view?usp=sharing).
+
 ## Product Screenshots
 
 <table>
