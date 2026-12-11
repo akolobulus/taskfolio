@@ -2,6 +2,43 @@
 
 Taskfolio is a responsive, multi-user to-do list web application with persistent cloud sync, strict per-user data isolation, and real-time updates across devices.
 
+**Live demo:** [taskfolio-eta.vercel.app](https://taskfolio-eta.vercel.app/)
+
+## Product Screenshots
+
+<table>
+  <tr>
+    <td><img src="images/Screenshot%202026-12-11%20102158.png" width="480" alt="Taskfolio landing page"></td>
+    <td><img src="images/Screenshot%202026-12-11%20102228.png" width="480" alt="Taskfolio feature overview"></td>
+  </tr>
+  <tr>
+    <td align="center">Landing page</td>
+    <td align="center">Features and task workflow</td>
+  </tr>
+  <tr>
+    <td><img src="images/Screenshot%202026-12-11%20102248.png" width="480" alt="Taskfolio team page"></td>
+    <td><img src="images/Screenshot%202026-12-11%20102309.png" width="480" alt="Taskfolio sign-in page"></td>
+  </tr>
+  <tr>
+    <td align="center">Team</td>
+    <td align="center">Sign in</td>
+  </tr>
+  <tr>
+    <td><img src="images/Screenshot%202026-12-11%20102343.png" width="480" alt="Taskfolio task list"></td>
+    <td><img src="images/Screenshot%202026-12-11%20102355.png" width="480" alt="Taskfolio inline task editing"></td>
+  </tr>
+  <tr>
+    <td align="center">Task lists and due dates</td>
+    <td align="center">Inline task editing</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="images/Screenshot%202026-12-11%20102409.png" width="480" alt="Taskfolio profile and settings"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Profile and settings</td>
+  </tr>
+</table>
+
 ## What Was Built
 
 ### Core Features
@@ -34,7 +71,7 @@ Taskfolio is a responsive, multi-user to-do list web application with persistent
 - **Authentication**: Firebase Authentication (Email/Password + Google Sign-In)
 - **Database & Security**: Cloud Firestore with `firestore.rules`
 - **Testing & CI**: Node test runner (`tsx --test`), ESLint security rules check, GitHub Actions CI
-- **Hosting**: Google Cloud Run (via AI Studio)
+- **Hosting**: Vercel ([live demo](https://taskfolio-eta.vercel.app/))
 
 ## Running Locally
 
